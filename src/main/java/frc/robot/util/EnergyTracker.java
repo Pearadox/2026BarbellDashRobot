@@ -9,14 +9,9 @@ public class EnergyTracker {
   public enum Compeartment {
     DRIVE_MOTORS,
     TURN_MOTORS,
-    FEEDER,
-    INTAKE_ROLLERS,
-    INTAKE_PIVOT,
-    LAUNCHER,
-    HOOD,
-    TURRET,
-    SPINDEXER,
-    CLIMBER
+    ELEVATOR,
+    INTAKE,
+    END_EFFECTOR,
   }
 
   private static double totalChargeConsumedAh = 0.0;
