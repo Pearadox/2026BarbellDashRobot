@@ -29,9 +29,13 @@ public class intakeConstraints {    public static enum IntakeState {
             
             
     }
-    public static final int roller_Id_1 = x;
+    public static final int ROLLER_ID_1 = x; // ROLLER MOTOR
 
-    public static final int roller_Id_1_current_supply = x;
+    public static final int ROLLER_ID_1_current_supply = x;
+
+    public static final int ROLLER_ID_2 = x; // PIVOT MOTOR
+
+    public static final int ROLLER_ID_2_CURRENT_SUPPLY = x;
     // roller constants
 
     public static final double LENGTH_METERS = x;
@@ -49,7 +53,7 @@ public class intakeConstraints {    public static enum IntakeState {
         TalonFXConfiguration config = new TalonFXConfiguration();
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = roller_Id_1_current_supply;
+        config.CurrentLimits.SupplyCurrentLimit = ROLLER_ID_1_current_supply;
 
 
         config.Slot0.kP = 0.1;
