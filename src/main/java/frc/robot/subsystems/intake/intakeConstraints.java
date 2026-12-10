@@ -1,3 +1,5 @@
+// Motor 3 isn't used
+
 package frc.robot.subsystems.intake;
 
 //import com.ctre.phoenix6.configs.Slot0Configs;
@@ -33,6 +35,10 @@ public class intakeConstraints {    public static enum IntakeState {
 
     public static final int ROLLER_ID_1_current_supply = x;
 
+    public static final int ROLLER_ID_3 = x; // SECOND ROLLER MOTOR
+
+    public static final int ROLLER_ID_3_current_supply = x;
+
     public static final int ROLLER_ID_2 = x; // PIVOT MOTOR
 
     public static final int ROLLER_ID_2_CURRENT_SUPPLY = x;
@@ -49,7 +55,7 @@ public class intakeConstraints {    public static enum IntakeState {
      // Sim stuff
  
 
-    public static final TalonFXConfiguration getRollerConfigTalonFX() {
+    public static final TalonFXConfiguration getRollerConfigTalonFX1() {
         TalonFXConfiguration config = new TalonFXConfiguration();
 
         config.CurrentLimits.SupplyCurrentLimitEnable = true;
@@ -66,5 +72,27 @@ public class intakeConstraints {    public static enum IntakeState {
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         return config;
-  }
+    }
+    public static final TalonFXConfiguration getPivotConfigTalonFX2() {
+        TalonFXConfiguration config = new TalonFXConfiguration();
+
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimit = ROLLER_ID_2_CURRENT_SUPPLY;
+
+        config.Slot0.kP = 0.1;
+        config.Slot0.kI = 0.0;
+        config.Slot0.kD = 0.0;
+        return config;
+    }
+    public static final TalonFXConfiguration getRollerConfigTalonFX3() {
+        TalonFXConfiguration config = new TalonFXConfiguration();
+
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimit = ROLLER_ID_3_current_supply;
+
+        config.Slot0.kP = 0.1;
+        config.Slot0.kI = 0.0;
+        config.Slot0.kD = 0.0;
+        return config;
+    }
 }
