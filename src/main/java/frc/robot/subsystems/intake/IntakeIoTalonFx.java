@@ -13,75 +13,68 @@ import frc.robot.util.PearadoxTalonFX;
 import frc.robot.util.EnergyTracker.Compeartment;
 import frc.robot.util.PhoenixUtil;
 
-public abstract class IntakeIoTalonFx{
+public abstract class IntakeIOTalonFX{
     protected final PearadoxTalonFX roller1;
-    protected final PearadoxTalonFX PIVOT;
-    protected final PearadoxTalonFX roller3;
-
-    private TalonFXConfiguration
-
-
-    public IntakeIoTalonFx() {
-        roller1 = 
-            new PearadoxTalonFX(intakeConstraints.ROLLER_ID_1, rollerConfigs, Compeartment.INTAKE_ROLLER_1);
-
-        PIVOT = new PearadoxTalonFX(intakeConstraints.ROLLER_ID_2);
-        roller3 = new PearadoxTalonFX(intakeConstraints.ROLLER_ID_3);
-   
-    }
-        roller3.setControl(new Follower(roller1.getDeviceID()));
-
-    private void configureRoller(PearadoxTalonFX talon, TalonFXConfiguration config) {
-        PhoenixUtil.checkError(talon.getConfigurator().apply(config), "Failed to apply config to TalonFX " + talon.getDeviceID());
-        talon.setInverted(false);
-        talon.setMotorAlignment(MotorAlignmentValue.Clockwise_Positive);
-        talon.setNeutralMode(com.ctre.phoenix6.signals.NeutralModeValue.Coast);
+    protected final PearadoxTalonFX pivot;
+    protected final PositionVoltage pivotPositionControl;
+    protected final VelocityTorqueCurrentFOC rollerVelocityControl;
+    protected final TorqueCurrentFOC rollerTorqueControl;
+    protected final VoltageOut rollerVoltage;
     
+    private TalonFXConfiguration rollerConfig1;
+    private TalonFXConfiguration pivotConfig1;
 
-    }
-    public void updateInputs(IntakeIOInputs inputs) {
-        Compeartment intakeComp = Compeartment.Intake;
-        roller1.updateInputs(intakeComp);
-        PIVOT.updateInputs(intakeComp);
-        roller3.updateInputs(intakeComp);
-    }
-    public void runRollerAmps(double amps) {
-        PIVOT.setControl(new torqueCurrentFOC(amps));
-        roller1.setControl(new TorqueCurrentFOC(amps));
-        roller3.setControl(new Follower(roller1.getDeviceID()));
-    }
 
-    public void runRollerVolts(double volts) {
-        PIVOT.setControl(new VoltageOut(volts));
-        roller1.setControl(new VoltageOut(volts));
-        roller3.setControl(new Follower(roller1.getDeviceID()));
-    }
+protected IntakeIOTalonFX() {
 
-    public void runRollerVelocity(double velocity) {
-        PIVOT.setControl(new VelocityTorqueCurrentFOC(velocity));
-        roller1.setControl(new VelocityTorqueCurrentFOC(velocity));
-        roller3.setControl(new Follower(roller1.getDeviceID()));
-    }
+    pivotConfig1 = intakeConstraints.getRollerConfigTalonFX1();
+    rollerConfig1 = intakeConstraints.getPivotConfigTalonFX2();
+    roller1 = 
+        new PearadoxTalonFX(
+            intakeConstraints.ROLLER_ID_1, rollerConfig1, Compeartment.INTAKE);
 
-    public void runRollerPosition(double position) {
-        PIVOT.setControl(new PositionVoltage(position, 0));
-        roller1.setControl(new PositionVoltage(position, 0));
-        roller3.setControl(new Follower(roller1.getDeviceID()));
+    pivot = new PearadoxTalonFX(
+            intakeConstraints.ROLLER_ID_2, pivotConfig1, Compeartment.INTAKE);
+
+    pivotPositionControl = new PositionVoltage(0);
+    rollerVelocityControl = new VelocityTorqueCurrentFOC(0);
+    rollerTorqueControl = new TorqueCurrentFOC(0);
+    rollerVoltage = new VoltageOut(0);
+    }
+    protected void updateInputs(InputIoInputs imputs){
+        inputs.roller1MoterData = roller1.getData();
+
+        inputs.pivotMoterData = pivot.getData();
     }
 
-    public void stopRoller() {
-        PIVOT.setControl(new VoltageOut(0));
-        roller1.setControl(new VoltageOut(0));
-        roller3.setControl(new Follower(roller1.getDeviceID()));
+    protected void runRollerAmps(double amps, double MaxDutyOut) {
+        roller1.setControl(rollerVelocityControl.withVelocity(amps).withMaxDutyCycle(MaxDutyOut));
     }
 
-    public void runRollersVelocityTorqueCurrentFOC(double velocity, double torque, double current) {
-        PIVOT.setControl(new VelocityTorqueCurrentFOC(velocity, torque, current));
-        roller1.setControl(new VelocityTorqueCurrentFOC(velocity, torque, current));
-        roller3.setControl(new Follower(roller1.getDeviceID()));
+    public void runRollertorque(double torque, double MaxDutyOut) {
+        roller1.setControl(rollerTorqueControl.withTorque(torque).withMaxDutyCycle(MaxDutyOut));
+    }
+    public void rollerVoltage(double voltage, double MaxDutyOut) {
+        roller1.setControl(rollerVoltage.withVoltage(voltage).withMaxDutyCycle(MaxDutyOut));
     }
 
+    public void pivotPositionDegrees(double degrees, double MaxDutyOut) {
+        pivot.setControl(pivotPositionControl.withPosition(Units.degreesToRadians(degrees)).withMaxDutyCycle(MaxDutyOut));
+    }
+
+    public void setPIDF(double kP, double kI, double kD, double kF) {
+        rollerConfig1.Slot0.kP = kP;
+        rollerConfig1.Slot0.kD = kD;
+
+        pivotConfig1.Slot0.kP = kP;
+        pivotConfig1.Slot0.kD = kD;
+
+
+
+
+        PhoenixUtil.tryUntilOk(5, () -> roller1.getConfigurator().apply(rollerConfig1));
+        PhoenixUtil.tryUntilOk(5, () -> pivot.getConfigurator().apply(pivotConfig1));
     }
 
 
-
+}
