@@ -10,5 +10,17 @@ public class IntakeIO {
     public MotorData rollerMotorData = new MotorData();
     public MotorData pivotMotorData = new MotorData();
   }
+  public void updateInputs(IntakeIOInputs inputs) {}
 
+  public void runRollersAmps(double amps, double maxDutyOut) {}
+
+  public void runRollersVelocityTorqueCurrentFOC(double velocity, double ffAmps) {}
+
+  public void runRollersVolts(double volts) {}
+
+  public void runPositionDegrees(double degrees, double ffvolts) {}
+
+  public void setPIDFF(double rollerkp, double kv, double pivotkp, double pivotkd) {}
+
+  
 }

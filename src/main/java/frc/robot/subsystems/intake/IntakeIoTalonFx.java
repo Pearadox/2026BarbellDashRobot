@@ -41,25 +41,25 @@ protected IntakeIOTalonFX() {
     rollerTorqueControl = new TorqueCurrentFOC(0);
     rollerVoltage = new VoltageOut(0);
     }
-    protected void updateInputs(InputIoInputs imputs){
+    protected void updateInputs(InputIoInputs inputs){
         inputs.roller1MoterData = roller1.getData();
 
-        inputs.pivotMoterData = pivot.getData();
+        inputs.pivot1MoterData = pivot.getData();
     }
 
     protected void runRollerAmps(double amps, double MaxDutyOut) {
-        roller1.setControl(rollerVelocityControl.withVelocity(amps).withMaxDutyCycle(MaxDutyOut));
+        roller1.setControl(rollerVelocityControl.withVelocity(amps));
     }
 
     public void runRollertorque(double torque, double MaxDutyOut) {
-        roller1.setControl(rollerTorqueControl.withTorque(torque).withMaxDutyCycle(MaxDutyOut));
+        roller1.setControl(rollerTorqueControl.withOutput(torque).withMaxAbsDutyCycle(MaxDutyOut));
     }
     public void rollerVoltage(double voltage, double MaxDutyOut) {
-        roller1.setControl(rollerVoltage.withVoltage(voltage).withMaxDutyCycle(MaxDutyOut));
+        roller1.setControl(rollerVoltage.withOutput(voltage));
     }
 
     public void pivotPositionDegrees(double degrees, double MaxDutyOut) {
-        pivot.setControl(pivotPositionControl.withPosition(Units.degreesToRadians(degrees)).withMaxDutyCycle(MaxDutyOut));
+        pivot.setControl(pivotPositionControl.withPosition(Units.degreesToRadians(degrees)));
     }
 
     public void setPIDF(double kP, double kI, double kD, double kF) {
